@@ -1,0 +1,1329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Modern IMS - Inventory Management System</title>
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Phosphor Icons (a premium open-source icon set) -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <style>
+:root {
+  /* Core Colors */
+  --primary-50: #f0fdfa;
+  --primary-100: #ccfbf1;
+  --primary-500: #14b8a6;
+  --primary-600: #0d9488;
+  --primary-700: #0f766e;
+  
+  --secondary-50: #f8fafc;
+  --secondary-100: #f1f5f9;
+  --secondary-800: #1e293b;
+  --secondary-900: #0f172a;
+
+  /* Status Colors */
+  --success: #10b981;
+  --warning: #f59e0b;
+  --danger: #ef4444;
+  --info: #3b82f6;
+
+  /* Backgrounds & Surfaces */
+  --bg-body: #f1f5f9;
+  --bg-surface: #ffffff;
+  --bg-surface-hover: #f8fafc;
+  
+  /* Text Colors */
+  --text-main: #0f172a;
+  --text-muted: #64748b;
+  --text-light: #94a3b8;
+  
+  /* Borders & Shadows */
+  --border-color: #e2e8f0;
+  --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+  --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+  --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+  --shadow-glass: 0 8px 32px 0 rgba(31, 38, 135, 0.07);
+  
+  /* Radius & Transitions */
+  --radius-sm: 0.375rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 1rem;
+  --radius-full: 9999px;
+  --transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  
+  /* Fonts */
+  --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+}
+
+/* Reset & Scaffolding */
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  font-family: var(--font-sans);
+  background-color: var(--bg-body);
+  color: var(--text-main);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+a { text-decoration: none; color: inherit; }
+button { cursor: pointer; border: none; background: none; font-family: inherit; }
+input, select, textarea { font-family: inherit; }
+
+/* Global Utilities */
+.glass-panel {
+  background: rgba(255, 255, 255, 0.7);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  box-shadow: var(--shadow-glass);
+  border-radius: var(--radius-lg);
+}
+
+.auth-container {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, var(--primary-50) 0%, var(--secondary-100) 100%);
+}
+
+.auth-card {
+  width: 100%;
+  max-width: 420px;
+  padding: 2.5rem;
+  animation: slideUp 0.5s ease-out;
+}
+
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Base Layout */
+.app-layout {
+  display: flex;
+  height: 100vh;
+  overflow: hidden;
+}
+
+.sidebar {
+  width: 280px;
+  background-color: var(--bg-surface);
+  border-right: 1px solid var(--border-color);
+  display: flex;
+  flex-direction: column;
+  transition: var(--transition);
+}
+
+.main-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.top-navbar {
+  height: 64px;
+  background-color: var(--bg-surface);
+  border-bottom: 1px solid var(--border-color);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 2rem;
+}
+
+.page-content {
+  flex: 1;
+  overflow-y: auto;
+  padding: 2rem;
+}
+
+/* Basic Form Elements */
+.form-group { margin-bottom: 1.25rem; }
+.form-label {
+  display: block;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--secondary-800);
+  margin-bottom: 0.5rem;
+}
+.form-input {
+  width: 100%;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  font-size: 0.875rem;
+  transition: var(--transition);
+  background-color: var(--bg-surface);
+}
+.form-input:focus {
+  outline: none;
+  border-color: var(--primary-500);
+  box-shadow: 0 0 0 3px var(--primary-100);
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.75rem 1.5rem;
+  border-radius: var(--radius-sm);
+  font-weight: 600;
+  font-size: 0.875rem;
+  transition: var(--transition);
+  gap: 0.5rem;
+}
+.btn-primary {
+  background-color: var(--primary-600);
+  color: white;
+}
+.btn-primary:hover {
+  background-color: var(--primary-700);
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-md);
+}
+.btn-secondary {
+  background-color: white;
+  color: var(--secondary-800);
+  border: 1px solid var(--border-color);
+}
+.btn-secondary:hover {
+  background-color: var(--secondary-50);
+}
+.btn-block { width: 100%; }
+
+/* Navigation Links */
+.nav-link {
+  display: flex;
+  align-items: center;
+  padding: 0.75rem 1.5rem;
+  color: var(--text-muted);
+  font-weight: 500;
+  font-size: 0.875rem;
+  transition: var(--transition);
+  gap: 0.75rem;
+  border-left: 3px solid transparent;
+}
+.nav-link:hover {
+  color: var(--primary-600);
+  background-color: var(--primary-50);
+}
+.nav-link.active {
+  color: var(--primary-600);
+  background-color: var(--primary-50);
+  border-left-color: var(--primary-600);
+}
+.nav-icon {
+  font-size: 1.25rem;
+}
+
+/* Header Text */
+h1, h2, h3, h4 { color: var(--secondary-900); }
+.page-header {
+  margin-bottom: 2rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.page-title {
+  font-size: 1.875rem;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+}
+
+/* Hide utility */
+.hidden { display: none !important; }
+
+</style>
+</head>
+<body>
+    <div id="app"></div>
+    <script>
+
+// --- js\store.js ---
+// Define the initial global state
+const INITIAL_STATE = {
+  user: null, // { id: 1, name: 'Admin', role: 'Manager' }
+  products: [],
+  locations: [{ id: 1, name: 'Main Warehouse' }, { id: 2, name: 'Production Floor' }],
+  movements: [], 
+};
+
+// Initialize DB if not exists
+function initStore() {
+  const db = localStorage.getItem('ims_db');
+  if (!db) {
+    localStorage.setItem('ims_db', JSON.stringify(INITIAL_STATE));
+  }
+}
+
+function getState() {
+  return JSON.parse(localStorage.getItem('ims_db'));
+}
+
+function setState(newState) {
+  const state = getState();
+  const updatedState = { ...state, ...newState };
+  localStorage.setItem('ims_db', JSON.stringify(updatedState));
+  // Dispatch custom event so app can react
+  window.dispatchEvent(new CustomEvent('ims_state_changed', { detail: updatedState }));
+}
+
+// Auth helpers
+function login(email, password) {
+  // Mock login: any email works for demo, password '123'
+  if (password === '123') {
+    const user = { id: Date.now(), email, name: email.split('@')[0], role: 'Inventory Manager' };
+    setState({ user });
+    return { success: true, user };
+  }
+  return { success: false, error: 'Invalid credentials. Use password "123".' };
+}
+
+function signup(name, email, password) {
+  const user = { id: Date.now(), email, name, role: 'Warehouse Staff' };
+  setState({ user });
+  return { success: true, user };
+}
+
+function logout() {
+  setState({ user: null });
+}
+
+function requestOtp(email) {
+  // Mock OTP request
+  return { success: true, message: 'OTP sent to ' + email };
+}
+
+function resetPasswordOtp(email, otp, newPassword) {
+  // Mock OTP verify
+  if (otp === '0000') {
+    return { success: true, message: 'Password reset successfully' };
+  }
+  return { success: false, error: 'Invalid OTP. Use "0000".' };
+}
+
+function getUser() {
+  return getState().user;
+}
+
+// --- js\auth.js ---
+
+function renderLogin() {
+  return `
+    <div class="auth-container">
+      <div class="glass-panel auth-card">
+        <h2 class="page-title" style="margin-bottom: 0.5rem">Welcome back</h2>
+        <p style="color: var(--text-muted); margin-bottom: 2rem;">Sign in to your IMS account</p>
+        
+        <form id="loginForm">
+          <div class="form-group">
+            <label class="form-label" for="email">Email</label>
+            <input type="email" id="email" class="form-input" placeholder="admin@ims.com" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="password">Password</label>
+            <input type="password" id="password" class="form-input" placeholder="Use 123 for demo" required>
+          </div>
+          
+          <div style="display: flex; justify-content: flex-end; margin-bottom: 1.5rem">
+            <a href="#forgot" style="font-size: 0.875rem; color: var(--primary-600); font-weight: 500;">Forgot password?</a>
+          </div>
+          
+          <button type="submit" class="btn btn-primary btn-block">Sign In</button>
+        </form>
+        
+        <p style="text-align: center; margin-top: 1.5rem; font-size: 0.875rem; color: var(--text-muted);">
+          Don't have an account? <a href="#signup" style="color: var(--primary-600); font-weight: 500;">Sign up</a>
+        </p>
+      </div>
+    </div>
+  `;
+}
+
+function handleLoginEvents() {
+  const form = document.getElementById('loginForm');
+  if (form) {
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const email = document.getElementById('email').value;
+      const pwd = document.getElementById('password').value;
+      const res = login(email, pwd);
+      
+      if (res.success) {
+        window.location.hash = '#dashboard';
+      } else {
+        alert(res.error);
+      }
+    });
+  }
+}
+
+function renderSignup() {
+  return `
+    <div class="auth-container">
+      <div class="glass-panel auth-card">
+        <h2 class="page-title" style="margin-bottom: 0.5rem">Create Account</h2>
+        <p style="color: var(--text-muted); margin-bottom: 2rem;">Join IMS for streamlined inventory</p>
+        
+        <form id="signupForm">
+          <div class="form-group">
+            <label class="form-label" for="nameSignup">Full Name</label>
+            <input type="text" id="nameSignup" class="form-input" placeholder="John Doe" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="emailSignup">Email</label>
+            <input type="email" id="emailSignup" class="form-input" placeholder="john@ims.com" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="passwordSignup">Password</label>
+            <input type="password" id="passwordSignup" class="form-input" placeholder="Minimum 6 characters" required>
+          </div>
+          
+          <button type="submit" class="btn btn-primary btn-block" style="margin-top: 1rem;">Sign Up</button>
+        </form>
+        
+        <p style="text-align: center; margin-top: 1.5rem; font-size: 0.875rem; color: var(--text-muted);">
+          Already have an account? <a href="#login" style="color: var(--primary-600); font-weight: 500;">Sign in</a>
+        </p>
+      </div>
+    </div>
+  `;
+}
+
+function handleSignupEvents() {
+  const form = document.getElementById('signupForm');
+  if (form) {
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const name = document.getElementById('nameSignup').value;
+      const email = document.getElementById('emailSignup').value;
+      const pwd = document.getElementById('passwordSignup').value;
+      const res = signup(name, email, pwd);
+      
+      if (res.success) {
+        window.location.hash = '#dashboard';
+      }
+    });
+  }
+}
+
+function renderForgot() {
+  return `
+    <div class="auth-container">
+      <div class="glass-panel auth-card">
+        <h2 class="page-title" style="margin-bottom: 0.5rem">Reset Password</h2>
+        <p style="color: var(--text-muted); margin-bottom: 2rem;">Enter your email to receive an OTP.</p>
+        
+        <form id="forgotForm">
+          <div class="form-group">
+            <label class="form-label" for="emailForgot">Email</label>
+            <input type="email" id="emailForgot" class="form-input" placeholder="admin@ims.com" required>
+          </div>
+          <button type="submit" class="btn btn-primary btn-block">Send OTP</button>
+        </form>
+        
+        <form id="resetForm" class="hidden" style="margin-top: 1.5rem">
+          <p style="font-size: 0.875rem; color: var(--success); margin-bottom: 1rem;" id="otpMessage"></p>
+          <div class="form-group">
+            <label class="form-label" for="otp">OTP Code</label>
+            <input type="text" id="otp" class="form-input" placeholder="Use 0000 for demo" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="newPassword">New Password</label>
+            <input type="password" id="newPassword" class="form-input" required>
+          </div>
+          <button type="submit" class="btn btn-primary btn-block">Reset Password</button>
+        </form>
+
+        <p style="text-align: center; margin-top: 1.5rem; font-size: 0.875rem; color: var(--text-muted);">
+          Back to <a href="#login" style="color: var(--primary-600); font-weight: 500;">Login</a>
+        </p>
+      </div>
+    </div>
+  `;
+}
+
+function handleForgotEvents() {
+  const forgotForm = document.getElementById('forgotForm');
+  const resetForm = document.getElementById('resetForm');
+  
+  if (forgotForm) {
+    forgotForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const email = document.getElementById('emailForgot').value;
+      const res = requestOtp(email);
+      if (res.success) {
+        document.getElementById('otpMessage').textContent = res.message;
+        forgotForm.classList.add('hidden');
+        resetForm.classList.remove('hidden');
+      }
+    });
+  }
+
+  if (resetForm) {
+    resetForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const email = document.getElementById('emailForgot').value;
+      const otp = document.getElementById('otp').value;
+      const newPwd = document.getElementById('newPassword').value;
+      
+      const res = resetPasswordOtp(email, otp, newPwd);
+      if (res.success) {
+        alert(res.message);
+        window.location.hash = '#login';
+      } else {
+        alert(res.error);
+      }
+    });
+  }
+}
+
+// --- js\layout.js ---
+
+function renderLayout(user) {
+  const currentHash = window.location.hash || '#dashboard';
+  
+  const navItems = [
+    { hash: '#dashboard', icon: 'ph-squares-four', label: 'Dashboard' },
+    { hash: '#products', icon: 'ph-package', label: 'Products' },
+    { hash: '#receipts', icon: 'ph-download', label: 'Receipts (In)' },
+    { hash: '#deliveries', icon: 'ph-upload', label: 'Deliveries (Out)' },
+    { hash: '#transfers', icon: 'ph-arrows-left-right', label: 'Transfers' },
+    { hash: '#adjustments', icon: 'ph-sliders', label: 'Adjustments' },
+    { hash: '#ledger', icon: 'ph-list-checks', label: 'Stock Ledger' },
+    { hash: '#settings', icon: 'ph-gear', label: 'Settings' }
+  ];
+
+  const renderNavLinks = () => navItems.map(item => `
+    <a href="${item.hash}" class="nav-link ${currentHash === item.hash ? 'active' : ''}">
+      <i class="nav-icon ${item.icon}"></i>
+      ${item.label}
+    </a>
+  `).join('');
+
+  return `
+    <div class="app-layout">
+      <!-- Sidebar -->
+      <aside class="sidebar">
+        <div style="padding: 1.5rem; border-bottom: 1px solid var(--border-color); display: flex; align-items: center; gap: 0.75rem;">
+          <div style="background: var(--primary-600); color: white; border-radius: 8px; width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 1.25rem;">
+            <i class="ph-bold ph-cube"></i>
+          </div>
+          <h2 style="font-size: 1.25rem; font-weight: 700; color: var(--primary-700)">IMS Pro</h2>
+        </div>
+        
+        <nav style="flex: 1; padding: 1rem 0; overflow-y: auto;">
+          ${renderNavLinks()}
+        </nav>
+        
+        <div style="padding: 1rem; border-top: 1px solid var(--border-color);">
+          <div style="display: flex; align-items: center; gap: 0.75rem; padding: 0.5rem; margin-bottom: 1rem;">
+            <div style="width: 36px; height: 36px; border-radius: 50%; background: var(--primary-100); color: var(--primary-700); display: flex; align-items: center; justify-content: center; font-weight: bold;">
+              ${user.name.charAt(0).toUpperCase()}
+            </div>
+            <div style="overflow: hidden;">
+              <p style="font-weight: 600; font-size: 0.875rem; white-space: nowrap; text-overflow: ellipsis; overflow: hidden;">${user.name}</p>
+              <p style="font-size: 0.75rem; color: var(--text-muted);">${user.role}</p>
+            </div>
+          </div>
+          <button id="logoutBtn" class="btn btn-secondary btn-block" style="color: var(--danger); justify-content: center;">
+            <i class="ph ph-sign-out"></i> Logout
+          </button>
+        </div>
+      </aside>
+
+      <!-- Main Content -->
+      <main class="main-content">
+        <header class="top-navbar">
+          <div style="display: flex; align-items: center; gap: 1rem; width: 100%;">
+            <div style="flex: 1; position: relative;">
+              <i class="ph ph-magnifying-glass" style="position: absolute; left: 1rem; top: 50%; transform: translateY(-50%); color: var(--text-muted);"></i>
+              <input type="text" placeholder="Search SKU, Products, Documents..." style="width: 100%; max-width: 400px; padding: 0.6rem 1rem 0.6rem 2.5rem; border: 1px solid var(--border-color); border-radius: var(--radius-full); background: var(--bg-body); outline: none;">
+            </div>
+            
+            <div style="display: flex; align-items: center; gap: 1rem;">
+              <button style="position: relative; padding: 0.5rem; color: var(--text-muted);">
+                <i class="ph ph-bell" style="font-size: 1.25rem;"></i>
+                <span style="position: absolute; top: 0.25rem; right: 0.25rem; width: 8px; height: 8px; background: var(--danger); border-radius: 50%;"></span>
+              </button>
+            </div>
+          </div>
+        </header>
+
+        <!-- Dynamic Page Content -->
+        <div id="page-content" class="page-content">
+          <!-- Handled by app.js router -->
+        </div>
+      </main>
+    </div>
+  `;
+}
+
+function handleLayoutEvents() {
+  const logoutBtn = document.getElementById('logoutBtn');
+  if (logoutBtn) {
+    logoutBtn.addEventListener('click', () => {
+      logout();
+      window.location.hash = '#login';
+    });
+  }
+}
+
+// --- pages\dashboard.js ---
+
+function renderDashboard() {
+  const state = getState();
+  const products = state.products || [];
+  const movements = state.movements || [];
+
+  // Calculate KPIs
+  const totalProducts = products.reduce((sum, p) => sum + (p.stock || 0), 0);
+  const lowStockItems = products.filter(p => p.stock > 0 && p.stock <= (p.reorderLevel || 10)).length;
+  const outOfStockItems = products.filter(p => p.stock === 0).length;
+
+  const pendingReceipts = movements.filter(m => m.type === 'receipt' && m.status === 'pending').length;
+  const pendingDeliveries = movements.filter(m => m.type === 'delivery' && m.status === 'pending').length;
+  const pendingTransfers = movements.filter(m => m.type === 'transfer' && m.status === 'pending').length;
+
+  return `
+    <div class="page-header">
+      <div>
+        <h1 class="page-title">Dashboard Snapshot</h1>
+        <p style="color: var(--text-muted); margin-top: 0.25rem;">Overview of your inventory operations today.</p>
+      </div>
+      <div>
+        <button class="btn btn-primary">
+          <i class="ph ph-plus"></i> New Operation
+        </button>
+      </div>
+    </div>
+
+    <!-- Filters Section -->
+    <div class="glass-panel" style="padding: 1rem; margin-bottom: 2rem; display: flex; gap: 1rem; flex-wrap: wrap;">
+      <select class="form-input" style="width: auto; flex: 1; min-width: 150px;">
+        <option value="">All Document Types</option>
+        <option value="receipt">Receipts</option>
+        <option value="delivery">Deliveries</option>
+        <option value="transfer">Transfers</option>
+        <option value="adjustment">Adjustments</option>
+      </select>
+      <select class="form-input" style="width: auto; flex: 1; min-width: 150px;">
+        <option value="">All Statuses</option>
+        <option value="draft">Draft</option>
+        <option value="waiting">Waiting</option>
+        <option value="ready">Ready</option>
+        <option value="done">Done</option>
+        <option value="canceled">Canceled</option>
+      </select>
+      <select class="form-input" style="width: auto; flex: 1; min-width: 150px;">
+        <option value="">All Locations</option>
+        ${state.locations.map(l => `<option value="${l.id}">${l.name}</option>`).join('')}
+      </select>
+      <select class="form-input" style="width: auto; flex: 1; min-width: 150px;">
+        <option value="">All Categories</option>
+        <option value="raw">Raw Materials</option>
+        <option value="finished">Finished Goods</option>
+      </select>
+    </div>
+
+    <!-- KPI Grid -->
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1.5rem; margin-bottom: 2rem;">
+      <div class="glass-panel" style="padding: 1.5rem; display: flex; align-items: center; gap: 1rem;">
+        <div style="background: var(--primary-100); color: var(--primary-600); width: 48px; height: 48px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.5rem;">
+          <i class="ph ph-package"></i>
+        </div>
+        <div>
+          <p style="color: var(--text-muted); font-size: 0.875rem; font-weight: 500;">Total Products in Stock</p>
+          <h2 style="font-size: 1.75rem; font-weight: 700; color: var(--secondary-900);">${totalProducts}</h2>
+        </div>
+      </div>
+
+      <div class="glass-panel" style="padding: 1.5rem; display: flex; align-items: center; gap: 1rem;">
+        <div style="background: #fee2e2; color: var(--danger); width: 48px; height: 48px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.5rem;">
+          <i class="ph ph-warning-circle"></i>
+        </div>
+        <div>
+          <p style="color: var(--text-muted); font-size: 0.875rem; font-weight: 500;">Low / Out of Stock</p>
+          <h2 style="font-size: 1.75rem; font-weight: 700; color: var(--secondary-900);">${lowStockItems} / ${outOfStockItems}</h2>
+        </div>
+      </div>
+
+      <div class="glass-panel" style="padding: 1.5rem; display: flex; align-items: center; gap: 1rem;">
+        <div style="background: #e0e7ff; color: #4f46e5; width: 48px; height: 48px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.5rem;">
+          <i class="ph ph-download"></i>
+        </div>
+        <div>
+          <p style="color: var(--text-muted); font-size: 0.875rem; font-weight: 500;">Pending Receipts</p>
+          <h2 style="font-size: 1.75rem; font-weight: 700; color: var(--secondary-900);">${pendingReceipts}</h2>
+        </div>
+      </div>
+
+      <div class="glass-panel" style="padding: 1.5rem; display: flex; align-items: center; gap: 1rem;">
+        <div style="background: #fef3c7; color: var(--warning); width: 48px; height: 48px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.5rem;">
+          <i class="ph ph-upload"></i>
+        </div>
+        <div>
+          <p style="color: var(--text-muted); font-size: 0.875rem; font-weight: 500;">Pending Deliveries</p>
+          <h2 style="font-size: 1.75rem; font-weight: 700; color: var(--secondary-900);">${pendingDeliveries}</h2>
+        </div>
+      </div>
+
+      <div class="glass-panel" style="padding: 1.5rem; display: flex; align-items: center; gap: 1rem;">
+        <div style="background: var(--primary-100); color: var(--primary-600); width: 48px; height: 48px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.5rem;">
+          <i class="ph ph-arrows-left-right"></i>
+        </div>
+        <div>
+          <p style="color: var(--text-muted); font-size: 0.875rem; font-weight: 500;">Scheduled Transfers</p>
+          <h2 style="font-size: 1.75rem; font-weight: 700; color: var(--secondary-900);">${pendingTransfers}</h2>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Placeholder for charts or recent activity -->
+    <div class="glass-panel" style="padding: 1.5rem; min-height: 300px; display: flex; align-items: center; justify-content: center; flex-direction: column;">
+      <i class="ph ph-chart-line-up" style="font-size: 3rem; color: var(--primary-100); margin-bottom: 1rem;"></i>
+      <h3 style="color: var(--text-muted); font-weight: 500;">Activity Chart (Mock)</h3>
+      <p style="color: var(--text-light); font-size: 0.875rem;">Interactive charts will appear here</p>
+    </div>
+  `;
+}
+
+// --- pages\products.js ---
+
+function renderProducts() {
+  const state = getState();
+  const products = state.products || [];
+
+  const tbody = products.length ? products.map(p => `
+    <tr>
+      <td style="padding: 1rem; border-bottom: 1px solid var(--border-color);">
+        <div style="font-weight: 500; color: var(--secondary-900);">${p.name}</div>
+        <div style="font-size: 0.75rem; color: var(--text-muted);">SKU: ${p.sku}</div>
+      </td>
+      <td style="padding: 1rem; border-bottom: 1px solid var(--border-color); color: var(--text-muted);">${p.category}</td>
+      <td style="padding: 1rem; border-bottom: 1px solid var(--border-color); color: var(--text-muted);">${p.uom}</td>
+      <td style="padding: 1rem; border-bottom: 1px solid var(--border-color);">
+        <span style="display: inline-block; padding: 0.25rem 0.5rem; border-radius: 999px; font-size: 0.75rem; font-weight: 600; background: ${p.stock <= p.reorderLevel ? '#fee2e2' : 'var(--primary-100)'}; color: ${p.stock <= p.reorderLevel ? 'var(--danger)' : 'var(--primary-700)'};">
+          ${p.stock}
+        </span>
+      </td>
+      <td style="padding: 1rem; border-bottom: 1px solid var(--border-color);">
+        <button class="btn btn-secondary" style="padding: 0.5rem; border: none; shadow: none;" onclick="window.editProduct(${p.id})">
+          <i class="ph ph-pencil-simple"></i>
+        </button>
+      </td>
+    </tr>
+  `).join('') : `
+    <tr><td colspan="5" style="padding: 2rem; text-align: center; color: var(--text-muted);">No products found. Create one.</td></tr>
+  `;
+
+  return `
+    <div class="page-header">
+      <div>
+        <h1 class="page-title">Products</h1>
+        <p style="color: var(--text-muted); margin-top: 0.25rem;">Manage your master product list and stock levels.</p>
+      </div>
+      <div>
+        <button id="btnNewProduct" class="btn btn-primary">
+          <i class="ph ph-plus"></i> Add Product
+        </button>
+      </div>
+    </div>
+
+    <!-- Products Table -->
+    <div class="glass-panel" style="overflow-x: auto;">
+      <table style="width: 100%; border-collapse: collapse; text-align: left;">
+        <thead>
+          <tr style="background-color: var(--secondary-50);">
+            <th style="padding: 1rem; border-bottom: 2px solid var(--border-color); font-weight: 600; color: var(--secondary-900);">Product Info</th>
+            <th style="padding: 1rem; border-bottom: 2px solid var(--border-color); font-weight: 600; color: var(--secondary-900);">Category</th>
+            <th style="padding: 1rem; border-bottom: 2px solid var(--border-color); font-weight: 600; color: var(--secondary-900);">UoM</th>
+            <th style="padding: 1rem; border-bottom: 2px solid var(--border-color); font-weight: 600; color: var(--secondary-900);">On Hand</th>
+            <th style="padding: 1rem; border-bottom: 2px solid var(--border-color); font-weight: 600; color: var(--secondary-900);">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${tbody}
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Product Modal (Hidden by default) -->
+    <div id="productModal" class="hidden" style="position: fixed; inset: 0; background: rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center; z-index: 50; padding: 1rem;">
+      <div class="glass-panel" style="width: 100%; max-width: 500px; padding: 2rem; background: var(--bg-surface);">
+        <h2 id="modalTitle" style="margin-bottom: 1.5rem;">New Product</h2>
+        
+        <form id="productForm">
+          <input type="hidden" id="prodId">
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+            <div class="form-group" style="grid-column: span 2;">
+              <label class="form-label">Product Name</label>
+              <input type="text" id="prodName" class="form-input" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">SKU / Code</label>
+              <input type="text" id="prodSku" class="form-input" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Category</label>
+              <select id="prodCategory" class="form-input" required>
+                <option value="Raw Materials">Raw Materials</option>
+                <option value="Finished Goods">Finished Goods</option>
+                <option value="Equipment">Equipment</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Unit of Measure</label>
+              <select id="prodUom" class="form-input" required>
+                <option value="Units">Units</option>
+                <option value="kg">kg</option>
+                <option value="Liters">Liters</option>
+                <option value="Pack">Pack</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Initial Stock</label>
+              <input type="number" id="prodStock" class="form-input" min="0" value="0" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Reorder Level</label>
+              <input type="number" id="prodReorder" class="form-input" min="0" value="10" required>
+            </div>
+          </div>
+          
+          <div style="display: flex; justify-content: flex-end; gap: 1rem; margin-top: 1.5rem;">
+            <button type="button" id="btnCancelProduct" class="btn btn-secondary">Cancel</button>
+            <button type="submit" class="btn btn-primary">Save Product</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  `;
+}
+
+function handleProductsEvents() {
+  const btnNewProduct = document.getElementById('btnNewProduct');
+  const modal = document.getElementById('productModal');
+  const btnCancel = document.getElementById('btnCancelProduct');
+  const form = document.getElementById('productForm');
+  
+  const showModal = () => modal.classList.remove('hidden');
+  const hideModal = () => {
+    modal.classList.add('hidden');
+    form.reset();
+    document.getElementById('prodId').value = '';
+    document.getElementById('modalTitle').textContent = 'New Product';
+    document.getElementById('prodStock').disabled = false; // can only set initial stock for new
+  };
+
+  if (btnNewProduct) btnNewProduct.addEventListener('click', showModal);
+  if (btnCancel) btnCancel.addEventListener('click', hideModal);
+
+  // Expose edit globally for onClick
+  window.editProduct = (id) => {
+    const state = getState();
+    const product = state.products.find(p => p.id === id);
+    if (!product) return;
+    
+    document.getElementById('prodId').value = product.id;
+    document.getElementById('prodName').value = product.name;
+    document.getElementById('prodSku').value = product.sku;
+    document.getElementById('prodCategory').value = product.category;
+    document.getElementById('prodUom').value = product.uom;
+    document.getElementById('prodStock').value = product.stock;
+    document.getElementById('prodStock').disabled = true; // disable editing stock here
+    document.getElementById('prodReorder').value = product.reorderLevel;
+    
+    document.getElementById('modalTitle').textContent = 'Edit Product';
+    showModal();
+  };
+
+  if (form) {
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const state = getState();
+      const products = [...(state.products || [])];
+      
+      const id = document.getElementById('prodId').value;
+      const productObj = {
+        name: document.getElementById('prodName').value,
+        sku: document.getElementById('prodSku').value,
+        category: document.getElementById('prodCategory').value,
+        uom: document.getElementById('prodUom').value,
+        reorderLevel: parseInt(document.getElementById('prodReorder').value, 10),
+      };
+
+      if (id) {
+        // Edit
+        const idx = products.findIndex(p => p.id === parseInt(id, 10));
+        products[idx] = { ...products[idx], ...productObj };
+      } else {
+        // Create
+        productObj.id = Date.now();
+        productObj.stock = parseInt(document.getElementById('prodStock').value, 10);
+        products.push(productObj);
+      }
+
+      setState({ products });
+      hideModal();
+    });
+  }
+}
+
+// --- pages\operations.js ---
+
+const OP_TITLES = {
+  receipt: { title: 'Receipts', desc: 'Manage incoming goods from vendors.', addBtn: 'New Receipt', icon: 'ph-download', color: 'var(--success)' },
+  delivery: { title: 'Deliveries', desc: 'Manage outgoing orders to customers.', addBtn: 'New Delivery', icon: 'ph-upload', color: 'var(--warning)' },
+  transfer: { title: 'Internal Transfers', desc: 'Move stock between locations.', addBtn: 'New Transfer', icon: 'ph-arrows-left-right', color: 'var(--primary-600)' },
+  adjustment: { title: 'Stock Adjustments', desc: 'Fix mismatches in recorded stock.', addBtn: 'New Adjustment', icon: 'ph-sliders', color: 'var(--info)' }
+};
+
+function renderOperations(type) {
+  const state = getState();
+  const info = OP_TITLES[type];
+  const movements = (state.movements || []).filter(m => m.type === type);
+  const products = state.products || [];
+  const locations = state.locations || [];
+
+  const tbody = movements.length ? movements.map(m => `
+    <tr>
+      <td style="padding: 1rem; border-bottom: 1px solid var(--border-color); font-weight: 500;">
+        ${m.id}
+      </td>
+      <td style="padding: 1rem; border-bottom: 1px solid var(--border-color); color: var(--text-muted);">
+        ${new Date(m.date).toLocaleDateString()}
+      </td>
+      <td style="padding: 1rem; border-bottom: 1px solid var(--border-color);">
+        ${products.find(p => p.id === parseInt(m.productId))?.name || 'Unknown'}
+      </td>
+      <td style="padding: 1rem; border-bottom: 1px solid var(--border-color); color: var(--text-main);">
+        ${m.quantity}
+      </td>
+      <td style="padding: 1rem; border-bottom: 1px solid var(--border-color);">
+        <span style="display: inline-block; padding: 0.25rem 0.5rem; border-radius: 999px; font-size: 0.75rem; font-weight: 600; 
+          background: ${m.status === 'done' ? '#dcfce7' : '#fef3c7'}; 
+          color: ${m.status === 'done' ? '#166534' : '#92400e'};">
+          ${m.status.toUpperCase()}
+        </span>
+      </td>
+      <td style="padding: 1rem; border-bottom: 1px solid var(--border-color);">
+        ${m.status === 'pending' ? `<button class="btn btn-primary" style="padding: 0.4rem 0.75rem; font-size: 0.75rem;" onclick="window.validateOperation(${m.id})">Validate</button>` : `<i class="ph ph-check-circle" style="color: var(--success); font-size: 1.25rem;"></i>`}
+      </td>
+    </tr>
+  `).join('') : `
+    <tr><td colspan="6" style="padding: 2rem; text-align: center; color: var(--text-muted);">No ${info.title.toLowerCase()} found.</td></tr>
+  `;
+
+  return `
+    <div class="page-header">
+      <div>
+        <h1 class="page-title" style="display: flex; align-items: center; gap: 0.5rem;">
+          <i class="${info.icon}" style="color: ${info.color};"></i>
+          ${info.title}
+        </h1>
+        <p style="color: var(--text-muted); margin-top: 0.25rem;">${info.desc}</p>
+      </div>
+      <div>
+        <button id="btnNewOp" class="btn btn-primary">
+          <i class="ph ph-plus"></i> ${info.addBtn}
+        </button>
+      </div>
+    </div>
+
+    <!-- Operations Table -->
+    <div class="glass-panel" style="overflow-x: auto;">
+      <table style="width: 100%; border-collapse: collapse; text-align: left;">
+        <thead>
+          <tr style="background-color: var(--secondary-50);">
+            <th style="padding: 1rem; border-bottom: 2px solid var(--border-color); font-weight: 600; color: var(--secondary-900);">Ref ID</th>
+            <th style="padding: 1rem; border-bottom: 2px solid var(--border-color); font-weight: 600; color: var(--secondary-900);">Date</th>
+            <th style="padding: 1rem; border-bottom: 2px solid var(--border-color); font-weight: 600; color: var(--secondary-900);">Product</th>
+            <th style="padding: 1rem; border-bottom: 2px solid var(--border-color); font-weight: 600; color: var(--secondary-900);">Quantity</th>
+            <th style="padding: 1rem; border-bottom: 2px solid var(--border-color); font-weight: 600; color: var(--secondary-900);">Status</th>
+            <th style="padding: 1rem; border-bottom: 2px solid var(--border-color); font-weight: 600; color: var(--secondary-900);">Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${tbody}
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Modal Form -->
+    <div id="opModal" class="hidden" style="position: fixed; inset: 0; background: rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center; z-index: 50; padding: 1rem;">
+      <div class="glass-panel" style="width: 100%; max-width: 480px; padding: 2rem; background: var(--bg-surface);">
+        <h2 style="margin-bottom: 1.5rem;">${info.addBtn}</h2>
+        <form id="opForm" data-type="${type}">
+          <div class="form-group">
+            <label class="form-label">Product</label>
+            <select id="opProduct" class="form-input" required>
+              <option value="">Select Product...</option>
+              ${products.map(p => `<option value="${p.id}">${p.name} (Stock: ${p.stock})</option>`).join('')}
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Quantity</label>
+            <input type="number" id="opQuantity" class="form-input" min="1" required>
+          </div>
+          
+          ${type === 'transfer' ? `
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+            <div class="form-group">
+              <label class="form-label">From Location</label>
+              <select id="opLocFrom" class="form-input" required>
+                ${locations.map(l => `<option value="${l.id}">${l.name}</option>`).join('')}
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">To Location</label>
+              <select id="opLocTo" class="form-input" required>
+                ${locations.map(l => `<option value="${l.id}">${l.name}</option>`).join('')}
+              </select>
+            </div>
+          </div>` : ''}
+
+          <div style="display: flex; justify-content: flex-end; gap: 1rem; margin-top: 1.5rem;">
+            <button type="button" id="btnCancelOp" class="btn btn-secondary">Cancel</button>
+            <button type="submit" class="btn btn-primary">Create</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  `;
+}
+
+function handleOperationsEvents(type) {
+  const btnNewOp = document.getElementById('btnNewOp');
+  const modal = document.getElementById('opModal');
+  const btnCancel = document.getElementById('btnCancelOp');
+  const form = document.getElementById('opForm');
+
+  const showModal = () => modal.classList.remove('hidden');
+  const hideModal = () => { modal.classList.add('hidden'); form.reset(); };
+
+  if (btnNewOp) btnNewOp.addEventListener('click', showModal);
+  if (btnCancel) btnCancel.addEventListener('click', hideModal);
+
+  window.validateOperation = (id) => {
+    let state = getState();
+    const movements = [...state.movements];
+    const products = [...state.products];
+    const user = getUser();
+    
+    const mIdx = movements.findIndex(m => m.id === id);
+    if (mIdx === -1) return;
+    const m = movements[mIdx];
+    
+    const pIdx = products.findIndex(p => p.id === parseInt(m.productId));
+    if (pIdx === -1) return;
+    const p = products[pIdx];
+
+    const qty = parseInt(m.quantity, 10);
+
+    if (m.type === 'receipt') {
+      p.stock += qty;
+    } else if (m.type === 'delivery') {
+      if (p.stock < qty) return alert('Not enough stock to deliver!');
+      p.stock -= qty;
+    } else if (m.type === 'transfer') {
+       // Simplify: Since MVP doesn't strictly track per-location stock yet, 
+       // total stock remains same, just log it. 
+    } else if (m.type === 'adjustment') {
+      p.stock = qty; // For adjustment, the qty provided is the counted exact stock
+    }
+
+    m.status = 'done';
+    m.validatedBy = user.name;
+    m.validatedAt = new Date().toISOString();
+
+    state.movements = movements;
+    state.products = products;
+    setState(state);
+  };
+
+  if (form) {
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const state = getState();
+      const movements = [...(state.movements || [])];
+      
+      const newOp = {
+        id: Math.floor(100000 + Math.random() * 900000), // Random 6 digit ref
+        type: form.dataset.type,
+        productId: document.getElementById('opProduct').value,
+        quantity: parseInt(document.getElementById('opQuantity').value, 10),
+        date: new Date().toISOString(),
+        status: 'pending' // starts out as pending until Validated
+      };
+
+      if (newOp.type === 'transfer') {
+        newOp.fromId = document.getElementById('opLocFrom').value;
+        newOp.toId = document.getElementById('opLocTo').value;
+        if (newOp.fromId === newOp.toId) {
+          return alert('Source and destination locations cannot be the same');
+        }
+      }
+
+      movements.push(newOp);
+      setState({ movements });
+      hideModal();
+    });
+  }
+}
+
+// --- pages\ledger.js ---
+
+function renderLedger() {
+  const state = getState();
+  const products = state.products || [];
+  
+  // Get all movements that are "done" to act as an immutable ledger
+  const ledgerEntries = (state.movements || [])
+    .filter(m => m.status === 'done')
+    .sort((a, b) => new Date(b.validatedAt) - new Date(a.validatedAt));
+
+  const tbody = ledgerEntries.length ? ledgerEntries.map(m => {
+    const product = products.find(p => p.id === parseInt(m.productId));
+    const qtyText = (m.type === 'receipt' || m.type === 'adjustment') ? `+${m.quantity}` : (m.type === 'delivery' ? `-${m.quantity}` : `${m.quantity} (Transfer)`);
+    const color = (m.type === 'receipt' || m.type === 'adjustment') ? 'var(--success)' : (m.type === 'delivery' ? 'var(--danger)' : 'var(--primary-600)');
+    
+    return `
+      <tr>
+        <td style="padding: 1rem; border-bottom: 1px solid var(--border-color); font-size: 0.875rem; color: var(--text-muted);">
+          ${new Date(m.validatedAt).toLocaleString()}
+        </td>
+        <td style="padding: 1rem; border-bottom: 1px solid var(--border-color); font-weight: 500;">
+          ${m.id}
+        </td>
+        <td style="padding: 1rem; border-bottom: 1px solid var(--border-color);">
+          <span style="text-transform: capitalize;">${m.type}</span>
+        </td>
+        <td style="padding: 1rem; border-bottom: 1px solid var(--border-color);">
+          ${product?.name || 'Unknown Item'}
+        </td>
+        <td style="padding: 1rem; border-bottom: 1px solid var(--border-color); font-weight: 600; color: ${color};">
+          ${qtyText}
+        </td>
+        <td style="padding: 1rem; border-bottom: 1px solid var(--border-color); font-size: 0.875rem; color: var(--text-muted);">
+          ${m.validatedBy}
+        </td>
+      </tr>
+    `;
+  }).join('') : `
+    <tr><td colspan="6" style="padding: 2rem; text-align: center; color: var(--text-muted);">No recorded movements in the ledger yet. Validate some operations.</td></tr>
+  `;
+
+  return `
+    <div class="page-header">
+      <div>
+        <h1 class="page-title">Stock Ledger</h1>
+        <p style="color: var(--text-muted); margin-top: 0.25rem;">Immutable log of all completed operations.</p>
+      </div>
+      <div>
+        <button class="btn btn-secondary" onclick="window.print()">
+          <i class="ph ph-printer"></i> Print Report
+        </button>
+      </div>
+    </div>
+
+    <div class="glass-panel" style="overflow-x: auto;">
+      <table style="width: 100%; border-collapse: collapse; text-align: left;">
+        <thead>
+          <tr style="background-color: var(--secondary-50);">
+            <th style="padding: 1rem; border-bottom: 2px solid var(--border-color); font-weight: 600; color: var(--secondary-900);">Date Validated</th>
+            <th style="padding: 1rem; border-bottom: 2px solid var(--border-color); font-weight: 600; color: var(--secondary-900);">Ref ID</th>
+            <th style="padding: 1rem; border-bottom: 2px solid var(--border-color); font-weight: 600; color: var(--secondary-900);">Type</th>
+            <th style="padding: 1rem; border-bottom: 2px solid var(--border-color); font-weight: 600; color: var(--secondary-900);">Product</th>
+            <th style="padding: 1rem; border-bottom: 2px solid var(--border-color); font-weight: 600; color: var(--secondary-900);">Qty Flow</th>
+            <th style="padding: 1rem; border-bottom: 2px solid var(--border-color); font-weight: 600; color: var(--secondary-900);">User</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${tbody}
+        </tbody>
+      </table>
+    </div>
+  `;
+}
+
+// --- pages\settings.js ---
+
+function renderSettings() {
+  const state = getState();
+  const user = getUser();
+  const locations = state.locations || [];
+
+  const locList = locations.map(l => `
+    <div style="display: flex; justify-content: space-between; align-items: center; padding: 1rem; border-bottom: 1px solid var(--border-color);">
+      <div>
+        <div style="font-weight: 500;">${l.name}</div>
+        <div style="font-size: 0.75rem; color: var(--text-muted);">ID: ${l.id}</div>
+      </div>
+    </div>
+  `).join('');
+
+  return `
+    <div class="page-header">
+      <div>
+        <h1 class="page-title">Settings & Profile</h1>
+        <p style="color: var(--text-muted); margin-top: 0.25rem;">Manage your system configuration and personal account.</p>
+      </div>
+    </div>
+
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem;">
+      <!-- Profile Section -->
+      <div class="glass-panel" style="padding: 2rem;">
+        <h2 style="margin-bottom: 1.5rem; display: flex; align-items: center; gap: 0.5rem;"><i class="ph ph-user" style="color: var(--primary-600);"></i> My Profile</h2>
+        
+        <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 2rem;">
+          <div style="width: 64px; height: 64px; border-radius: 50%; background: var(--primary-100); color: var(--primary-700); display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 1.5rem;">
+            ${user?.name?.charAt(0).toUpperCase() || 'U'}
+          </div>
+          <div>
+            <h3 style="font-weight: 600;">${user?.name || 'Administrator'}</h3>
+            <p style="color: var(--text-muted); font-size: 0.875rem;">${user?.email}</p>
+            <span style="display: inline-block; padding: 0.2rem 0.5rem; background: var(--secondary-100); color: var(--secondary-800); border-radius: 4px; font-size: 0.75rem; margin-top: 0.5rem;">Role: ${user?.role}</span>
+          </div>
+        </div>
+        
+        <button id="btnSignOutFull" class="btn btn-secondary btn-block" style="color: var(--danger);">Sign Out of IMS</button>
+      </div>
+
+      <!-- Warehouse Locations -->
+      <div class="glass-panel" style="padding: 2rem;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+          <h2 style="display: flex; align-items: center; gap: 0.5rem;"><i class="ph ph-buildings" style="color: var(--primary-600);"></i> Locations</h2>
+        </div>
+        
+        <form id="addLocationForm" style="display: flex; gap: 0.5rem; margin-bottom: 1.5rem;">
+          <input type="text" id="newLocName" class="form-input" placeholder="New Warehouse / Rack Name" required>
+          <button type="submit" class="btn btn-primary">Add</button>
+        </form>
+
+        <div style="border: 1px solid var(--border-color); border-radius: var(--radius-sm); max-height: 250px; overflow-y: auto;">
+          ${locList.length ? locList : '<div style="padding: 1rem; text-align: center; color: var(--text-muted);">No locations configured.</div>'}
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function handleSettingsEvents() {
+  const form = document.getElementById('addLocationForm');
+  const btnSignOut = document.getElementById('btnSignOutFull');
+
+  if (form) {
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const name = document.getElementById('newLocName').value;
+      if (!name) return;
+
+      const state = getState();
+      const locations = [...(state.locations || [])];
+      locations.push({
+        id: Date.now(),
+        name
+      });
+      setState({ locations });
+    });
+  }
+
+  if (btnSignOut) {
+    btnSignOut.addEventListener('click', () => {
+      logout();
+      window.location.hash = '#login';
+    });
+  }
+}
+
+// --- app.js ---
+
+// Import Pages
+// ...
+
+const app = document.getElementById('app');
+
+function router() {
+  const hash = window.location.hash || '#dashboard';
+  const user = getUser();
+  
+  // Public routes
+  if (hash === '#login') {
+    app.innerHTML = renderLogin();
+    handleLoginEvents();
+    return;
+  }
+  if (hash === '#signup') {
+    app.innerHTML = renderSignup();
+    handleSignupEvents();
+    return;
+  }
+  if (hash === '#forgot') {
+    app.innerHTML = renderForgot();
+    handleForgotEvents();
+    return;
+  }
+
+  // Protected routes fallback
+  if (!user) {
+    window.location.hash = '#login';
+    return;
+  }
+
+  // Main App Shell
+  app.innerHTML = renderLayout(user);
+  handleLayoutEvents();
+  
+  const pageContainer = document.getElementById('page-content');
+  
+  // Basic Switch
+  switch(hash) {
+    case '#dashboard':
+      pageContainer.innerHTML = renderDashboard();
+      break;
+    case '#products':
+      pageContainer.innerHTML = renderProducts();
+      handleProductsEvents();
+      break;
+    case '#receipts':
+      pageContainer.innerHTML = renderOperations('receipt');
+      handleOperationsEvents('receipt');
+      break;
+    case '#deliveries':
+      pageContainer.innerHTML = renderOperations('delivery');
+      handleOperationsEvents('delivery');
+      break;
+    case '#transfers':
+      pageContainer.innerHTML = renderOperations('transfer');
+      handleOperationsEvents('transfer');
+      break;
+    case '#adjustments':
+      pageContainer.innerHTML = renderOperations('adjustment');
+      handleOperationsEvents('adjustment');
+      break;
+    case '#ledger':
+      pageContainer.innerHTML = renderLedger();
+      break;
+    case '#settings':
+      pageContainer.innerHTML = renderSettings();
+      handleSettingsEvents();
+      break;
+    default:
+      pageContainer.innerHTML = '<h2>404 Not Found</h2>';
+  }
+}
+
+// Global initialization
+window.addEventListener('hashchange', router);
+window.addEventListener('ims_state_changed', router); // Re-render on state changes
+
+document.addEventListener('DOMContentLoaded', () => {
+  initStore();
+  router();
+});
+
+</script>
+</body>
+</html>
